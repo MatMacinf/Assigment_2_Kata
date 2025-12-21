@@ -4,11 +4,6 @@ from .offers_strategy import OfferStrategy
 
 
 class LoyaltyOfferStrategy(OfferStrategy):
-    """
-    Uproszczony program lojalnościowy.
-    Działa jak zwykła oferta przez teller.add_special_offer()
-    """
-
     def calculate(self, product, quantity, unit_price, argument=None):
         if not argument or not isinstance(argument, dict):
             return None
