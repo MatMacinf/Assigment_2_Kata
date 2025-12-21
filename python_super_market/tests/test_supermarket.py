@@ -105,7 +105,7 @@ class SupermarketTest(unittest.TestCase):
         cart.add_item_quantity(self.beer, 4)
 
         receipt = self.teller.checks_out_articles_from(cart)
-        expected_total = 3 * 1.20  # pay for 3
+        expected_total = 3 * 1.20 
         self.assertAlmostEqual(expected_total, receipt.total_price(), places=2)
 
     # ---------------- TWO FOR AMOUNT ----------------
@@ -122,7 +122,7 @@ class SupermarketTest(unittest.TestCase):
 
         receipt = self.teller.checks_out_articles_from(cart)
         self.assertEqual(1, len(receipt.discounts))
-        expected_total = 2 * 0.99 - 0.48  # normal price minus discount
+        expected_total = 2 * 0.99 - 0.48  
         self.assertAlmostEqual(receipt.total_price(), expected_total, places=2)
 
     def test_two_for_amount_not_applied_for_one_item(self):
@@ -232,8 +232,8 @@ class SupermarketTest(unittest.TestCase):
         )
 
         cart = ShoppingCart()
-        cart.add_item_quantity(self.toothbrush, 3)  # 3 szczoteczki
-        cart.add_item_quantity(self.toothpaste, 3)  # 3 pasty
+        cart.add_item_quantity(self.toothbrush, 3)  
+        cart.add_item_quantity(self.toothpaste, 3)  
 
         receipt = self.teller.checks_out_articles_from(cart)
 
@@ -312,7 +312,7 @@ class SupermarketTest(unittest.TestCase):
         )
 
         cart = ShoppingCart()
-        cart.add_item_quantity(self.toothbrush, 3)  # Kup 2, 3-ci z 50% zniżką
+        cart.add_item_quantity(self.toothbrush, 3) 
 
         receipt = self.teller.checks_out_articles_from(cart)
         self.assertEqual(1, len(receipt.discounts))
@@ -360,20 +360,18 @@ class SupermarketTest(unittest.TestCase):
         )
 
         cart = ShoppingCart()
-        cart.add_item_quantity(self.toothbrush, 2)  # Tylko 2, potrzebne 3
+        cart.add_item_quantity(self.toothbrush, 2)  
 
         receipt = self.teller.checks_out_articles_from(cart)
         self.assertEqual(0, len(receipt.discounts))
 
     def test_loyalty_points_redeemed(self):
-        """Test użycia punktów lojalnościowych"""
-        # Dodaj ofertę lojalnościową tak jak każdą inną
         self.teller.add_special_offer(
             SpecialOfferType.LOYALTY,
-            self.toothbrush,  # Produkt do którego przypisana jest oferta
+            self.toothbrush,  
             {
                 'customer_id': 'customer_123',
-                'points_available': 500,  # 500 punktów = 5 zł zniżki (100 pkt = 1 zł)
+                'points_available': 500, 
                 'wants_to_redeem': True,
                 'points_per_unit': 1.0,
                 'redemption_rate': 100.0
@@ -381,16 +379,14 @@ class SupermarketTest(unittest.TestCase):
         )
 
         cart = ShoppingCart()
-        cart.add_item_quantity(self.toothbrush, 10)  # 10 × 0.99 = 9.90 zł
+        cart.add_item_quantity(self.toothbrush, 10)  
 
         receipt = self.teller.checks_out_articles_from(cart)
 
         self.assertEqual(1, len(receipt.discounts))
-        # 500 punktów / 100 = 5 zł zniżki
         self.assertAlmostEqual(receipt.discounts[0].amount, 5.0, places=2)
         self.assertEqual(receipt.discounts[0].description, "Loyalty points (500 pts)")
 
-        # Całkowita cena: 9.90 - 5.00 = 4.90
         self.assertAlmostEqual(receipt.total_price(), 4.90, places=2)
 
     def test_loyalty_points_not_redeemed(self):
@@ -401,7 +397,7 @@ class SupermarketTest(unittest.TestCase):
             {
                 'customer_id': 'customer_123',
                 'points_available': 500,
-                'wants_to_redeem': False,  # Nie chce używać punktów
+                'wants_to_redeem': False,  
                 'points_per_unit': 1.0,
                 'redemption_rate': 100.0
             }
@@ -412,7 +408,6 @@ class SupermarketTest(unittest.TestCase):
 
         receipt = self.teller.checks_out_articles_from(cart)
 
-        # Nie powinno być zniżki
         self.assertEqual(0, len(receipt.discounts))
 
     def test_loyalty_points_no_customer(self):
@@ -421,7 +416,6 @@ class SupermarketTest(unittest.TestCase):
             SpecialOfferType.LOYALTY,
             self.toothbrush,
             {
-                # Brak customer_id
                 'points_available': 500,
                 'wants_to_redeem': True
             }
@@ -440,19 +434,18 @@ class SupermarketTest(unittest.TestCase):
             self.toothbrush,
             {
                 'customer_id': 'customer_123',
-                'points_available': 100,  # Tylko 100 pkt = 1 zł
+                'points_available': 100,  
                 'wants_to_redeem': True,
                 'redemption_rate': 100.0
             }
         )
 
         cart = ShoppingCart()
-        cart.add_item_quantity(self.toothbrush, 10)  # 9.90 zł
+        cart.add_item_quantity(self.toothbrush, 10)  
 
         receipt = self.teller.checks_out_articles_from(cart)
 
         self.assertEqual(1, len(receipt.discounts))
-        # Tylko 1 zł zniżki z 100 punktów
         self.assertAlmostEqual(receipt.discounts[0].amount, 1.0, places=2)
         self.assertEqual(receipt.discounts[0].description, "Loyalty points (100 pts)")
 
@@ -466,17 +459,14 @@ class SupermarketTest(unittest.TestCase):
                 'customer_id': 'customer_123',
                 'points_available': 500,
                 'wants_to_redeem': True,
-                'redemption_rate': 50.0  # 50 pkt = 1 zł (bardziej wartościowe)
+                'redemption_rate': 50.0 
             }
         )
 
         cart = ShoppingCart()
-        cart.add_item_quantity(self.toothbrush, 10)  # 9.90 zł
+        cart.add_item_quantity(self.toothbrush, 10)  
 
         receipt = self.teller.checks_out_articles_from(cart)
-
-        # 500 punktów / 50 = 10 zł zniżki
-        # Ale maksymalna zniżka to wartość zakupów (9.90 zł)
         self.assertEqual(1, len(receipt.discounts))
         self.assertAlmostEqual(receipt.discounts[0].amount, 9.90, places=2)
 
@@ -486,7 +476,7 @@ class SupermarketTest(unittest.TestCase):
             SpecialOfferType.LOYALTY,
             self.toothbrush,
             {
-                'customer_id': '',  # Puste ID
+                'customer_id': '', 
                 'points_available': 500,
                 'wants_to_redeem': True
             }
@@ -496,7 +486,6 @@ class SupermarketTest(unittest.TestCase):
         cart.add_item_quantity(self.toothbrush, 10)
 
         receipt = self.teller.checks_out_articles_from(cart)
-        # Anonimowy klient nie dostaje zniżki
         self.assertEqual(0, len(receipt.discounts))
 
     def test_loyalty_points_zero_points(self):
@@ -506,7 +495,7 @@ class SupermarketTest(unittest.TestCase):
             self.toothbrush,
             {
                 'customer_id': 'customer_123',
-                'points_available': 0,  # Zero punktów
+                'points_available': 0,  
                 'wants_to_redeem': True
             }
         )
